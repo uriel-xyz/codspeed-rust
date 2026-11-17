@@ -8,7 +8,7 @@ use anyhow::Context;
 use cargo_metadata::{Metadata, Package};
 use codspeed::walltime_results::WalltimeResults;
 use std::{
-    io::{self, Write},
+    io,
     path::{Path, PathBuf},
 };
 
@@ -203,11 +203,7 @@ fn aggregate_raw_walltime_data(workspace_root: &Path) -> Result<()> {
     std::fs::create_dir_all(&results_folder).context("Failed to create results folder")?;
 
     let results_path = results_folder.join(format!("{}.json", std::process::id()));
-    let mut results_file =
-        std::fs::File::create(&results_path).context("Failed to create results file")?;
-    serde_json::to_writer_pretty(&results_file, &results)?;
-    results_file
-        .flush()
-        .context("Failed to flush results file")?;
+    std::fs::write(&results_path, serde_json::to_vec_pretty(&results)?)
+        .context("Failed to write results file")?;
     Ok(())
 }
